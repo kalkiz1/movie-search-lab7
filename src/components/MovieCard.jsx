@@ -1,10 +1,11 @@
 
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 
 const API_KEY = import.meta.env.VITE_OMDB_API_KEY;
 const plotCache = new Map();
 
-function MovieCard({ movie }) {
+export default function MovieCard({ movie }) {
   const [imageError, setImageError] = useState(false);
   const [plot, setPlot] = useState("");
   const [loading, setLoading] = useState(true);
@@ -64,38 +65,40 @@ function MovieCard({ movie }) {
     !imageError;
 
   return (
-    <article className="movie-card">
-      {hasPoster ? (
+    <Link
+      to={`/movie/${movie.imdbID}`}
+      state={{ movie }}
+      className="movie-card-link"
+    >
+      <article className="movie-card">
         <img
           className="poster"
-          src={movie.Poster}
+          src={hasPoster ? movie.Poster : "/no-poster.svg"}
           alt={movie.Title}
           onError={() => setImageError(true)}
         />
-      ) : (
-        <div className="poster-placeholder">
-          Нет постера
+
+        <div className="movie-info">
+          <h3>{movie.Title}</h3>
+          <p>Год: {movie.Year}</p>
+
+          <span className="movie-type">
+            {movie.Type}
+          </span>
+
+          {loading ? (
+            <div className="plot-loading">
+              <div className="spinner spinner--small" />
+            </div>
+          ) : (
+            <p className="movie-plot">{plot}</p>
+          )}
+
+          <span className="movie-more">
+            Подробнее →
+          </span>
         </div>
-      )}
-
-      <div className="movie-info">
-        <h3>{movie.Title}</h3>
-        <p>Год: {movie.Year}</p>
-
-        <span className="movie-type">
-          {movie.Type}
-        </span>
-
-        {loading ? (
-          <div className="plot-loading">
-            <div className="spinner spinner--small" />
-          </div>
-        ) : (
-          <p className="movie-plot">{plot}</p>
-        )}
-      </div>
-    </article>
+      </article>
+    </Link>
   );
 }
-
-export default MovieCard;
